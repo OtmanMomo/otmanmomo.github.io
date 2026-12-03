@@ -1,0 +1,22 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GigaTech | الناشر</title><meta name="robots" content="noindex">
+<style>body{font-family:system-ui,Tahoma,sans-serif;background:#0b1220;color:#fff;max-width:480px;margin:30px auto;padding:0 16px}
+input,textarea,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #2a3b5c;background:#121c30;color:#fff;font-size:1rem}
+button{background:#e5231b;border:0;font-weight:700}#st{color:#ffd24a;min-height:1.4em}.hid{display:none}</style></head><body>
+<h2>GigaTech | تسجيل دخول الناشر</h2>
+<form id="lf"><input id="em" type="email" placeholder="email" autocomplete="username" dir="ltr"><input id="pw" type="password" placeholder="password" autocomplete="current-password" dir="ltr"><button id="login" type="submit">دخول</button></form>
+<form id="uf" class="hid"><input id="file" type="file" accept="video/mp4"><input id="title" placeholder="العنوان"><textarea id="cap" placeholder="وصف قصير" rows="3"></textarea><button id="pub" type="submit">نشر</button></form>
+<div id="st"></div>
+<script>
+const SB='https://pceaqlolagwwpfruducy.supabase.co',KEY='sb_publishable_MEog7Vo0m-vhCp-NRU7LMQ_NIqB2U6w';let tok=null;const st=t=>document.getElementById('st').textContent=t;
+document.getElementById('lf').onsubmit=async e=>{e.preventDefault();st('...');
+ const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em.value,password:pw.value})});
+ const j=await r.json();if(!j.access_token){st('فشل الدخول');return;}tok=j.access_token;lf.classList.add('hid');uf.classList.remove('hid');st('تم الدخول');};
+document.getElementById('uf').onsubmit=async e=>{e.preventDefault();const f=file.files[0];if(!f||!title.value){st('اختر ملفا وعنوانا');return;}
+ st('...جاري الرفع');const name=Date.now()+'-'+f.name.replace(/[^A-Za-z0-9._-]/g,'_');
+ let r=await fetch(SB+'/storage/v1/object/videos/'+name,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+tok,'Content-Type':f.type||'video/mp4'},body:f});
+ if(!r.ok){st('فشل الرفع '+r.status);return;}
+ const url=SB+'/storage/v1/object/public/videos/'+name;
+ r=await fetch(SB+'/rest/v1/videos',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({title:title.value,caption:cap.value,url,position:Math.floor(Date.now()/1000)})});
+ st(r.ok?'تم النشر ✅':'فشل الحفظ '+r.status);if(r.ok){title.value='';cap.value='';file.value='';}};
+</script></body></html>
