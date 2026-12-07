@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<title>كاميرا البوز الذكية</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#14110f;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;background:#000}
+video,#ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+video.mirror{transform:scaleX(-1)}
+#top{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:linear-gradient(#000a,#0000);z-index:5}
+.btn{border:0;border-radius:14px;background:#ffffff26;color:#fff;font-size:15px;padding:10px 14px;backdrop-filter:blur(6px)}
+.btn:active{transform:scale(.96)}
+#score{flex:1;text-align:center;font-weight:700;font-size:15px}
+#bar{height:8px;border-radius:5px;background:#ffffff33;margin-top:5px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#e0524a;transition:width .15s,background .15s}
+#hint{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 190px);text-align:center;z-index:5}
+#hint span{display:inline-block;background:#000a;border-radius:16px;padding:10px 16px;font-size:17px;font-weight:600;max-width:100%}
+#count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:120px;font-weight:800;z-index:6;text-shadow:0 4px 20px #000}
+#bottom{position:absolute;left:0;right:0;bottom:0;padding:8px 0 calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(#0000,#000c 30%);z-index:5}
+#strip{display:flex;gap:10px;overflow-x:auto;padding:6px 12px 10px;scrollbar-width:none}
+#strip::-webkit-scrollbar{display:none}
+.pc{flex:0 0 auto;width:64px;text-align:center;font-size:11px;opacity:.65}
+.pc canvas{width:64px;height:84px;border-radius:12px;background:#ffffff1a;border:2px solid transparent;display:block}
+.pc.on{opacity:1}.pc.on canvas{border-color:#ffb347}
+#ctl{display:flex;align-items:center;justify-content:space-around;padding:0 18px}
+#shutter{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:#ffffff40;padding:0}
+#shutter:active{background:#fff}
+#thumb{width:52px;height:52px;border-radius:12px;background:#ffffff1a center/cover;border:2px solid #fff6;padding:0}
+.round{width:52px;height:52px;border-radius:50%;font-size:22px;padding:0}
+#msg{position:fixed;inset:0;background:#14110f;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:30px}
+#msg h1{margin:0;font-size:26px;color:#ffb347}
+#msg p{margin:0;opacity:.85;line-height:1.7;max-width:420px}
+#msg .go{background:#ffb347;color:#2a1a05;font-weight:700;font-size:18px;padding:14px 34px}
+#prog{width:220px;height:8px;background:#ffffff26;border-radius:4px;overflow:hidden;display:none}
+#prog i{display:block;height:100%;width:30%;background:#ffb347;animation:p 1.1s infinite ease-in-out}
+@keyframes p{0%{margin-inline-start:0}100%{margin-inline-start:70%}}
+#view{position:fixed;inset:0;background:#000e;z-index:15;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#view img{max-width:92%;max-height:72%;border-radius:14px}
+#view .row{display:flex;gap:10px}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30;transition:opacity .35s}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="v" playsinline muted autoplay></video>
+  <canvas id="ov"></canvas>
+</div>
+<div id="top">
+  <button class="btn" id="flip">🔄 الكاميرا</button>
+  <div id="score">اختر بوز <div id="bar"><i></i></div></div>
+  <button class="btn" id="auto">⏱ تلقائي</button>
+</div>
+<div id="hint"><span id="hinttxt">...</span></div>
+<div id="count"></div>
+<div id="bottom">
+  <div id="strip"></div>
+  <div id="ctl">
+    <button id="thumb" aria-label="آخر صورة"></button>
+    <button id="shutter" aria-label="التقاط"></button>
+    <button class="btn round" id="hide" aria-label="إخفاء الإطار">👁</button>
+  </div>
+</div>
+<div id="view"><img id="vimg" alt=""><div class="row"><button class="btn" id="save">💾 حفظ</button><button class="btn" id="share">📤 مشاركة</button><button class="btn" id="close">✖ إغلاق</button></div></div>
+<div id="flash"></div>
+<div id="msg">
+  <h1>📸 كاميرا البوز الذكية</h1>
+  <p>اختر وضعية، والذكاء الاصطناعي يشوف جسمك ويقولك كيفاش تعدل حتى تطابق الإطار، ومن بعد يصور.<br>كل شيء كيخدم داخل هاتفك، الصور ما كتخرجش منه.</p>
+  <div id="prog"><i></i></div>
+  <p id="status"></p>
+  <button class="btn go" id="start">ابدأ</button>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
